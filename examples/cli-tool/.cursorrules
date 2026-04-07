@@ -1,0 +1,138 @@
+# CLI Tool Rules (Rust)
+
+## Project Context
+- Rust CLI application
+- Uses clap for argument parsing
+- Uses colored for terminal output
+- Uses anyhow for error handling
+- Uses tokio for async operations
+
+## Rust Idioms
+- Follow Rust naming conventions
+- Use Result<T, E> for fallible operations
+- Prefer ? operator over unwrap()
+- Use &str for borrowed strings, String for owned
+- Implement Display and Debug traits
+- Use derive macros where appropriate
+
+## Error Handling
+```rust
+// Good: Use anyhow for application errors
+use anyhow::{Context, Result};
+
+fn read_config() -> Result<Config> {
+    let content = fs::read_to_string("config.toml")
+        .context("Failed to read config file")?;
+    
+    toml::from_str(&content)
+        .context("Failed to parse config")
+}
+
+// Good: Custom error types for libraries
+#[derive(Debug, thiserror::Error)]
+pub enum ConfigError {
+    #[error("Config file not found: {0}")]
+    NotFound(String),
+    #[error("Invalid config: {0}")]
+    Invalid(String),
+}
+```
+
+## CLI Structure
+```rust
+use clap::{Parser, Subcommand};
+
+#[derive(Parser)]
+#[command(name = "mytool")]
+#[command(about = "A CLI tool that does X", long_about = None)]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+    
+    /// Enable verbose output
+    #[arg(short, long)]
+    verbose: bool,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Run the main operation
+    Run {
+        /// Input file path
+        #[arg(short, long)]
+        input: PathBuf,
+    },
+}
+```
+
+## Output Formatting
+- Use colored crate for terminal colors
+- Show progress for long operations
+- Use spinners for indeterminate progress
+- Provide clear error messages
+- Support --quiet and --verbose flags
+
+## Code Patterns
+- Use builder pattern for complex types
+- Implement From/Into for conversions
+- Use iterators instead of loops
+- Prefer match over if/else chains
+- Use const for constants
+
+## Testing
+- Write unit tests for all public functions
+- Use #[cfg(test)] for test modules
+- Test error cases, not just happy path
+- Use proptest for property-based testing
+
+## Performance
+- Use &str instead of String when possible
+- Avoid unnecessary clones
+- Use BufReader/BufWriter for I/O
+- Profile before optimizing
+
+## What NOT to do
+- Don't use unwrap() in production code
+- Don't ignore compiler warnings
+- Don't use unsafe without good reason
+- Don't panic in library code
+- Don't use println! for errors (use eprintln!)
+
+## Example Main Function
+```rust
+use anyhow::Result;
+use clap::Parser;
+
+fn main() -> Result<()> {
+    let cli = Cli::parse();
+    
+    // Setup logging
+    if cli.verbose {
+        env_logger::Builder::from_default_env()
+            .filter_level(log::LevelFilter::Debug)
+            .init();
+    }
+    
+    // Run command
+    match cli.command {
+        Commands::Run { input } => {
+            run_command(&input)?;
+        }
+    }
+    
+    Ok(())
+}
+
+fn run_command(input: &Path) -> Result<()> {
+    // Implementation
+    Ok(())
+}
+```
+
+## Dependencies
+- clap = "4.0" (CLI parsing)
+- anyhow = "1.0" (error handling)
+- colored = "2.0" (terminal colors)
+- tokio = "1.0" (async runtime, if needed)
+- serde = "1.0" (serialization)
+- env_logger = "0.11" (logging)

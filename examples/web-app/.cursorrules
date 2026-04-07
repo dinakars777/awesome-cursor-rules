@@ -1,0 +1,165 @@
+# Web Application Rules (React + TypeScript + Next.js)
+
+## Project Context
+- Next.js 14 with App Router
+- TypeScript strict mode
+- React 18 with Server Components
+- Tailwind CSS for styling
+- tRPC for type-safe APIs
+- Prisma for database
+- Zod for validation
+
+## TypeScript Rules
+- Use strict mode
+- Always define return types
+- Prefer interfaces for component props
+- Use const assertions for constants
+- No any types - use unknown if needed
+
+## React Patterns
+- Prefer functional components
+- Use hooks (no class components)
+- Server Components by default
+- Add 'use client' only when needed (interactivity, hooks, browser APIs)
+- Use React.FC sparingly (prefer explicit props)
+
+## Component Structure
+```typescript
+// Good: Server Component (default)
+interface PageProps {
+  params: { id: string };
+}
+
+export default async function UserPage({ params }: PageProps) {
+  const user = await db.user.findUnique({ where: { id: params.id } });
+  return <UserProfile user={user} />;
+}
+
+// Good: Client Component (when needed)
+'use client';
+
+interface ButtonProps {
+  label: string;
+  onClick: () => void;
+}
+
+export function Button({ label, onClick }: ButtonProps) {
+  return <button onClick={onClick}>{label}</button>;
+}
+```
+
+## File Organization
+- Components in /components
+- Server actions in /actions
+- API routes in /app/api
+- Types in /types
+- Utils in /lib
+
+## Styling
+- Use Tailwind CSS classes
+- Create reusable components for common patterns
+- Use cn() helper for conditional classes
+- Follow mobile-first approach
+
+## Data Fetching
+- Use Server Components for data fetching
+- Use tRPC for client-side mutations
+- Cache with React cache() or Next.js fetch
+- Handle loading states with Suspense
+
+## Forms & Validation
+- Use Zod for schema validation
+- Use Server Actions for mutations
+- Validate on both client and server
+- Show user-friendly error messages
+
+## Error Handling
+- Use error.tsx for error boundaries
+- Use loading.tsx for loading states
+- Handle errors gracefully with try/catch
+- Log errors to monitoring service
+
+## Performance
+- Use dynamic imports for large components
+- Optimize images with next/image
+- Use Suspense for code splitting
+- Minimize client-side JavaScript
+
+## Security
+- Validate all user input with Zod
+- Use Server Actions for mutations
+- Never expose API keys to client
+- Sanitize user-generated content
+
+## Testing
+- Use Vitest for unit tests
+- Use Playwright for E2E tests
+- Test user interactions, not implementation
+- Mock external dependencies
+
+## What NOT to do
+- Don't use 'use client' everywhere
+- Don't fetch data in Client Components
+- Don't use any type
+- Don't ignore TypeScript errors
+- Don't commit console.logs
+- Don't hardcode sensitive data
+- Don't use inline styles (use Tailwind)
+- Don't create new dependencies without asking
+
+## Code Examples
+
+### Server Component with Data Fetching
+```typescript
+import { db } from '@/lib/db';
+
+export default async function PostsPage() {
+  const posts = await db.post.findMany({
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return (
+    <div>
+      {posts.map(post => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </div>
+  );
+}
+```
+
+### Server Action with Validation
+```typescript
+'use server';
+
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
+
+const createPostSchema = z.object({
+  title: z.string().min(1).max(100),
+  content: z.string().min(1),
+});
+
+export async function createPost(formData: FormData) {
+  const data = createPostSchema.parse({
+    title: formData.get('title'),
+    content: formData.get('content'),
+  });
+
+  await db.post.create({ data });
+  revalidatePath('/posts');
+}
+```
+
+### tRPC Procedure
+```typescript
+export const userRouter = router({
+  getById: publicProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input }) => {
+      return await db.user.findUnique({
+        where: { id: input.id },
+      });
+    }),
+});
+```
