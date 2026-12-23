@@ -99,6 +99,7 @@ Similar concepts exist for other AI IDEs:
 - [CLI Tools](rules/use-cases/cli-tools.md) - Argument parsing, output formatting
 - [Performance](rules/use-cases/performance.md) - Optimization, profiling, benchmarks
 - [Security](rules/use-cases/security.md) - Input validation, auth, secrets management
+- [Healthcare & Zero-PHI Localization](rules/use-cases/healthcare-privacy-localization.md) - Zero-PHI telemetry, validated clinical formulas, and multilingual health UI safety (from [Health Vietnam](https://github.com/healthvietnam/healthvietnam.com))
 
 ## Full Example Configurations
 
